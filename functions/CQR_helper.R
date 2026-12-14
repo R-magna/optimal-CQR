@@ -89,8 +89,9 @@ tune_CV_q = function(X = x[i1, ],
   range_add = 0.1
   vals_by = 0.01
   all_q = c()
+  #The minimum value must be 0.5 because, for CQR-m, the estimated median must fall within the prediction interval. [q_lo,q_up] 
   grid_len = seq(
-    from = max(target_coverage - range_less, 0.01),
+    from = max(target_coverage - range_less, 0.50),
     to = min(target_coverage + range_add, .99),
     by = vals_by
   ) |>
@@ -111,6 +112,7 @@ tune_CV_q = function(X = x[i1, ],
     all_q.basic = as.vector(grid_q) |>
       sort()
     all_q = append(all_q, all_q.basic)
+    pos.q.basic = match(all_q.basic, all_q)
   }
   
   if ("optimal" %in% score.type)
@@ -133,12 +135,11 @@ tune_CV_q = function(X = x[i1, ],
     all_q = append(all_q, all_q.optimal) |>
       unique() |>
       sort()
+    
+    pos.q.optim = lapply(q_taus, function(q_i) {
+      match(as.vector(q_i), all_q)
+    })
   }
-  
-  pos.q.basic = match(all_q.basic, all_q)
-  pos.q.optim = lapply(q_taus, function(q_i) {
-    match(as.vector(q_i), all_q)
-  })
   
   #cv
   K = 5
